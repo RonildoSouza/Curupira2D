@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace Curupira2D.Input
 {
-    public class MouseInputManager : IInputManager
+    public class MouseInputManager
     {
         public MouseState MouseState { get; private set; } = Mouse.GetState();
         public MouseState OldMouseState { get; private set; } = Mouse.GetState();

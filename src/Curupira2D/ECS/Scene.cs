@@ -46,6 +46,7 @@ namespace Curupira2D.ECS
         public KeyboardInputManager KeyboardInputManager { get; private set; }
         public GamePadInputManager GamePadInputManager { get; private set; }
         public MouseInputManager MouseInputManager { get; private set; }
+        public uint TotalGamePadInputPlayers { get; set; } = 1;
 
         public Quadtree Quadtree { get; private set; }
 
@@ -78,7 +79,7 @@ namespace Curupira2D.ECS
             DeltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             KeyboardInputManager.Begin();
-            GamePadInputManager.Begin();
+            GamePadInputManager.Begin(TotalGamePadInputPlayers);
             MouseInputManager.Begin();
 
             if (!PauseUpdatableSystems)
