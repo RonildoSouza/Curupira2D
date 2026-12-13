@@ -2,12 +2,15 @@ name: Build and Publish
 
 on:
   push:
-    branches: [ main ]
+    branches: 
+      - main
   pull_request:
-    branches: [ main ]
+    branches: 
+      - main
 
 jobs:
   build:
+    if: github.event.pull_request.merged == false
     runs-on: ubuntu-latest
 
     steps:
@@ -27,8 +30,7 @@ jobs:
       run: dotnet test --no-build --verbosity normal src/Curupira2D.sln
   
   publish:
-    needs: [build]
-    if: ${{ github.event.pull_request.merged }}
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
       id-token: write
