@@ -28,6 +28,7 @@ jobs:
   
   publish:
     needs: [build]
+    if: ${{ github.event.pull_request.merged }}
     runs-on: ubuntu-latest
     permissions:
       id-token: write
