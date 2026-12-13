@@ -33,6 +33,24 @@ jobs:
       id-token: write
 
     steps:
+    - uses: actions/checkout@v3
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3.0.3
+      with:
+        dotnet-version: 10.x
+    
+    # Curupira2D
+    - name: Pack - Curupira2D
+      run: dotnet pack src/Curupira2D/Curupira2D.csproj -c Release
+
+    # Curupira2D.AI
+    - name: Pack - Curupira2D.AI
+      run: dotnet pack src/Curupira2D.AI/Curupira2D.AI.csproj -c Release
+
+    # Curupira2D.GameComponents
+    - name: Pack - Curupira2D.GameComponents
+      run: dotnet pack src/Curupira2D.GameComponents/Curupira2D.GameComponents.csproj -c Release
+
     - uses: NuGet/login@v1
       name: NuGet login (OIDC → temp API key)
       id: login
@@ -40,23 +58,14 @@ jobs:
         user: ${{ secrets.NUGET_USER }}
       
     # Curupira2D
-    - name: Pack - Curupira2D
-      run: dotnet pack src/Curupira2D/Curupira2D.csproj -c Release
-
     - name: Publish - Curupira2D 
       run: dotnet nuget push D:\a\Curupira2D\Curupira2D\nupkgs\Curupira2D.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
       
     # Curupira2D.AI
-    - name: Pack - Curupira2D.AI
-      run: dotnet pack src/Curupira2D.AI/Curupira2D.AI.csproj -c Release
-
     - name: Publish - Curupira2D.AI 
       run: dotnet nuget push D:\a\Curupira2D\Curupira2D\nupkgs\Curupira2D.AI.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
 
     # Curupira2D.GameComponents
-    - name: Pack - Curupira2D.GameComponents
-      run: dotnet pack src/Curupira2D.GameComponents/Curupira2D.GameComponents.csproj -c Release
-
     - name: Publish - Curupira2D.GameComponents 
       run: dotnet nuget push D:\a\Curupira2D\Curupira2D\nupkgs\Curupira2D.GameComponents.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
   
