@@ -31,8 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
-
+     
     steps:
+    # Checkout the repository and generate packages
     - uses: actions/checkout@v3
     - name: Setup .NET
       uses: actions/setup-dotnet@v3.0.3
@@ -51,6 +52,7 @@ jobs:
     - name: Pack - Curupira2D.GameComponents
       run: dotnet pack src/Curupira2D.GameComponents/Curupira2D.GameComponents.csproj -c Release
 
+    # Login to NuGet.org using OIDC and generate a temporary API key and publish the packages
     - uses: NuGet/login@v1
       name: NuGet login (OIDC → temp API key)
       id: login
@@ -59,13 +61,13 @@ jobs:
       
     # Curupira2D
     - name: Publish - Curupira2D 
-      run: dotnet nuget push D:\a\Curupira2D\Curupira2D\nupkgs\Curupira2D.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
+      run: dotnet nuget push /home/runner/work/Curupira2D/Curupira2D/nupkgs/Curupira2D.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
       
     # Curupira2D.AI
     - name: Publish - Curupira2D.AI 
-      run: dotnet nuget push D:\a\Curupira2D\Curupira2D\nupkgs\Curupira2D.AI.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
+      run: dotnet nuget push /home/runner/work/Curupira2D/Curupira2D/nupkgs/Curupira2D.AI.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
 
     # Curupira2D.GameComponents
     - name: Publish - Curupira2D.GameComponents 
-      run: dotnet nuget push D:\a\Curupira2D\Curupira2D\nupkgs\Curupira2D.GameComponents.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
+      run: dotnet nuget push /home/runner/work/Curupira2D/Curupira2D/nupkgs/Curupira2D.GameComponents.*.nupkg --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json --skip-duplicate --no-symbols
   
