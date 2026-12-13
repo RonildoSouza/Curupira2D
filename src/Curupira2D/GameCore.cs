@@ -4,7 +4,6 @@ using Curupira2D.GameComponents.Camera2D;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using System.Diagnostics;
 using System.Reflection;
 
 namespace Curupira2D
@@ -109,12 +108,14 @@ namespace Curupira2D
         public string GetVersion()
         {
             var assembly = _sceneManager.CurrentScene != null ? _sceneManager.CurrentScene.GetType().Assembly : Assembly.GetExecutingAssembly();
-            var fileVersionInfo = FileVersionInfo.GetVersionInfo(assembly.Location);
+            var fileVersion = assembly
+                .GetCustomAttribute<AssemblyFileVersionAttribute>()
+                ?.Version ?? "1.0.0";
 
             if (_sceneManager.CurrentScene == null)
-                return $"{GetType().Assembly.GetName().Name} Version - {fileVersionInfo.FileVersion}";
+                return $"{GetType().Assembly.GetName().Name} Version - {fileVersion}";
 
-            return fileVersionInfo.FileVersion;
+            return fileVersion;
         }
     }
 }
