@@ -70,13 +70,10 @@ namespace Curupira2D.ECS.Systems.Drawables
                     throw new InvalidOperationException($"Tile layers \"{layer.Name}\" has an invalid {TiledMapSystemConstants.Properties.Order} value. " +
                         $"The value must be less than or equal to the number of tile layers.");
 
-                foreach (var (tile, tilePosition) in _tilesToDrawCached.Where(_ => _.Key == layer.Id).SelectMany(_ => _.Value))
+                foreach (var (tile, tilePosition) in _tilesToDrawCached.Where(_ => _.Key == layer.Id)
+                                                                       .SelectMany(_ => _.Value)
+                                                                       .Where(IsWithinViewport))
                 {
-                    var tilePositionToScreen = Scene.Camera2D.WorldToScreen(tilePosition.ToVector2());
-
-                    if (!Scene.UICamera2D.IsInView(tilePositionToScreen.X, tilePositionToScreen.Y, tile.Width, tile.Height))
-                        continue;
-
                     var destinationRectangle = new Rectangle(tilePosition.X, tilePosition.Y, tile.Width, tile.Height);
                     var sourceRectangle = new Rectangle(tile.Left, tile.Top, tile.Width, tile.Height);
                     var (tileSpriteEffect, tileRotation) = GetTileOrientation(tile);
@@ -315,6 +312,17 @@ namespace Curupira2D.ECS.Systems.Drawables
             }
 
             return (tileSpriteEffect, tileRotation);
+        }
+
+        bool IsWithinViewport((Tile, Point) tileInfo)
+        {
+            var (tile, tilePosition) = tileInfo;
+            var tilePositionToScreen = Scene.Camera2D.WorldToScreen(tilePosition.ToVector2());
+
+            return Scene.UICamera2D.IsInView(tilePositionToScreen.X - tile.Width, tilePositionToScreen.Y - tile.Height, tile.Width, tile.Height)
+                || Scene.UICamera2D.IsInView(tilePositionToScreen.X + tile.Width, tilePositionToScreen.Y + tile.Height, tile.Width, tile.Height)
+                || Scene.UICamera2D.IsInView(tilePositionToScreen.X - tile.Width, tilePositionToScreen.Y + tile.Height, tile.Width, tile.Height)
+                || Scene.UICamera2D.IsInView(tilePositionToScreen.X + tile.Width, tilePositionToScreen.Y - tile.Height, tile.Width, tile.Height);
         }
     }
 }
